@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favorite Color Poll</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
+    <style>
+        .fun-font {
+            font-family: 'Luckiest Guy', cursive;
+        }
+        .bar-transition {
+            transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-hover:active {
+            transform: scale(0.95);
+        }
+        .graph-container {
+            height: 240px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 2px;
+        }
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-200 min-h-screen font-sans text-slate-800 transition-colors duration-500">
+
+    <div class="max-w-2xl mx-auto px-4 py-16">
+        <header class="text-center mb-14">
+            <!-- Title color changed to text-orange-500 -->
+            <h1 class="fun-font text-6xl md:text-8xl text-orange-500 mb-4 tracking-wider animate-pop drop-shadow-md">
+                Class Color Poll
+            </h1>
+            <p class="text-xl text-slate-600 font-medium">Which one do you love most? Vote now!</p>
+        </header>
+
+        <!-- Voting Section -->
+        <section class="bg-white rounded-3xl shadow-lg border border-slate-200 p-10 mb-8">
+            <h2 class="text-2xl font-bold mb-8 text-center text-slate-700">Pick Your Favorite!</h2>
+            <!-- Buttons reordered to: Yellow, Green, Red, Blue -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button onclick="castVote('yellow')" class="btn-hover bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold py-5 px-6 rounded-2xl shadow-md transition-all">
+                    Yellow
+                </button>
+                <button onclick="castVote('green')" class="btn-hover bg-green-500 hover:bg-green-600 text-white font-bold py-5 px-6 rounded-2xl shadow-md transition-all">
+                    Green
+                </button>
+                <button onclick="castVote('red')" class="btn-hover bg-red-500 hover:bg-red-600 text-white font-bold py-5 px-6 rounded-2xl shadow-md transition-all">
+                    Red
+                </button>
+                <button onclick="castVote('blue')" class="btn-hover bg-blue-500 hover:bg-blue-600 text-white font-bold py-5 px-6 rounded-2xl shadow-md transition-all">
+                    Blue
+                </button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section class="bg-white rounded-3xl shadow-lg border border-slate-200 p-10">
+            <div class="flex justify-between items-end mb-10">
+                <h2 class="text-2xl font-bold text-slate-700">Live Results</h2>
+                <div id="total-votes" class="px-4 py-2 bg-slate-100 rounded-full text-sm font-black text-slate-600 border border-slate-200">Total Votes: 0</div>
+            </div>
+
+            <!-- Bar Graph Container (Graph order remains consistent with labels) -->
+            <div class="graph-container">
+                <div class="flex flex-col items-center w-1/5 h-full justify-end">
+                    <div id="count-yellow" class="mb-2 font-black text-yellow-500 text-lg">0</div>
+                    <div id="bar-yellow" class="bar-transition bg-yellow-400 w-full rounded-t-xl shadow-inner" style="height: 0%"></div>
+                    <span class="mt-4 text-[12px] font-bold text-slate-400 uppercase tracking-widest">Yellow</span>
+                </div>
+                <div class="flex flex-col items-center w-1/5 h-full justify-end">
+                    <div id="count-green" class="mb-2 font-black text-green-600 text-lg">0</div>
+                    <div id="bar-green" class="bar-transition bg-green-500 w-full rounded-t-xl shadow-inner" style="height: 0%"></div>
+                    <span class="mt-4 text-[12px] font-bold text-slate-400 uppercase tracking-widest">Green</span>
+                </div>
+                <div class="flex flex-col items-center w-1/5 h-full justify-end">
+                    <div id="count-red" class="mb-2 font-black text-red-600 text-lg">0</div>
+                    <div id="bar-red" class="bar-transition bg-red-500 w-full rounded-t-xl shadow-inner" style="height: 0%"></div>
+                    <span class="mt-4 text-[12px] font-bold text-slate-400 uppercase tracking-widest">Red</span>
+                </div>
+                <div class="flex flex-col items-center w-1/5 h-full justify-end">
+                    <div id="count-blue" class="mb-2 font-black text-blue-600 text-lg">0</div>
+                    <div id="bar-blue" class="bar-transition bg-blue-500 w-full rounded-t-xl shadow-inner" style="height: 0%"></div>
+                    <span class="mt-4 text-[12px] font-bold text-slate-400 uppercase tracking-widest">Blue</span>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center">
+                <button onclick="resetPoll()" class="px-6 py-2 border border-slate-200 rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-500 hover:border-red-200 text-xs font-bold uppercase tracking-widest transition-all">
+                    Reset Poll Data
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let votes = { yellow: 0, green: 0, red: 0, blue: 0 };
+
+        function castVote(color) {
+            votes[color]++;
+            updateDisplay();
+        }
+
+        function resetPoll() {
+            votes = { yellow: 0, green: 0, red: 0, blue: 0 };
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const colors = Object.keys(votes);
+            const total = Object.values(votes).reduce((a, b) => a + b, 0);
+            const maxVotes = Math.max(...Object.values(votes));
+
+            colors.forEach(color => {
+                const countElement = document.getElementById(`count-${color}`);
+                const barElement = document.getElementById(`bar-${color}`);
+                
+                countElement.innerText = votes[color];
+                
+                let heightValue = 0;
+                if (maxVotes > 0) {
+                    heightValue = (votes[color] / maxVotes) * 90;
+                }
+                
+                barElement.style.height = `${heightValue}%`;
+                
+                if (votes[color] === maxVotes && maxVotes > 0) {
+                    countElement.style.transform = "scale(1.2)";
+                    countElement.style.transition = "transform 0.3s ease";
+                } else {
+                    countElement.style.transform = "scale(1)";
+                }
+            });
+
+            document.getElementById('total-votes').innerText = `Total Votes: ${total}`;
+        }
+
+        window.onload = updateDisplay;
+    </script>
+</body>
+</html>
